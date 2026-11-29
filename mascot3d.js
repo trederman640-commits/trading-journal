@@ -119,7 +119,7 @@
   body.m3-docked-on #side{position:relative;z-index:15}
   #m3.m3-docked{position:relative;left:auto !important;top:auto !important;bottom:auto !important;width:100%;height:150px;z-index:auto}
   #m3.m3-docked .m3-chat,#m3.m3-docked .m3-say{bottom:0;left:auto;right:auto;inset-inline-start:calc(100% + 22px)}
-  #m3.m3-docked [data-a=move]{display:none}
+  #m3.m3-docked [data-a=move],#m3.m3-docked [data-a=mini]{display:none}   /* minimising makes no sense in the sidebar card (it used to leave it blank) */
   /* In the card the buttons sit at the bottom, under the feet, so they never cover the head */
   #m3.m3-docked .m3-bar{top:auto;bottom:2px;left:50%;transform:translateX(-50%)}
   #m3.m3-docked .m3-menu{top:auto;bottom:34px;left:50%;transform:translateX(-50%)}
@@ -504,7 +504,7 @@
     requestAnimationFrame(loop);
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; acc += dt;
     // 24 fps is plenty for gentle idle motion; while the page is scrolling the mascot pauses so scrolling stays smooth
-    if(acc < 1 / 24 || document.hidden || !visible || performance.now() - lastScroll < 140 || box.classList.contains("m3-mini") || box.classList.contains("m3-fallback")) return;
+    if(acc < 1 / 24 || document.hidden || !visible || performance.now() - lastScroll < 140 || (box.classList.contains("m3-mini") && !box.classList.contains("m3-docked")) || box.classList.contains("m3-fallback")) return;
     const step = acc; acc = 0;
     mixer && mixer.update(step);
     if(model){
