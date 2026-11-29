@@ -2524,7 +2524,7 @@ async function introBlob(card){
 /* ---------- updates ---------- */
 // version.json is bumped on every publish; a newer number means the user is running an old copy.
 // Reloading only replaces the app itself: trades and settings stay in this browser.
-const APP_VERSION = 41;
+const APP_VERSION = 42;
 // Floating amber dust in the AI hero: ~40 slow particles, 30 fps, stops when the hero leaves the page or the tab is hidden
 function heroDust(hero) {
   const c = document.createElement("canvas"); c.className = "aizdust"; hero.prepend(c);
@@ -3194,6 +3194,6 @@ bgFx();
 showIntro(() => { if(!profile) showOnboarding(); else showWelcome(); });
 </script>
 <!-- 3D mascot companion (Three.js loads only after the page is ready) -->
-<script src="mascot3d.js?v=41" defer></script>
+<script src="mascot3d.js?v=42" defer></script>
 </body>
 </html>
