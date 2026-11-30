@@ -498,10 +498,18 @@
     box.addEventListener("pointerenter", showUi);
   }
 
-  let last = 0, acc = 0, visible = true;
-  new IntersectionObserver(es => visible = es[0].isIntersecting).observe(box);
+  let last = 0, acc = 0, visible = true, visT = 0;
+  new IntersectionObserver(es => visible = es[es.length - 1].isIntersecting).observe(box);
+  // The observer can stay stuck on "hidden" after the card is moved into the sidebar (seen for new users in the
+  // desktop app: the character never drew), so twice a second the position is also checked directly
+  function checkVisible(now){
+    if(now - visT < 500) return; visT = now;
+    const r = box.getBoundingClientRect();
+    visible = r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+  }
   function loop(now){
     requestAnimationFrame(loop);
+    checkVisible(now);
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; acc += dt;
     // 24 fps is plenty for gentle idle motion; while the page is scrolling the mascot pauses so scrolling stays smooth
     if(acc < 1 / 24 || document.hidden || !visible || performance.now() - lastScroll < 140 || (box.classList.contains("m3-mini") && !box.classList.contains("m3-docked")) || box.classList.contains("m3-fallback")) return;
