@@ -2525,7 +2525,7 @@ async function introBlob(card){
 /* ---------- updates ---------- */
 // version.json is bumped on every publish; a newer number means the user is running an old copy.
 // Reloading only replaces the app itself: trades and settings stay in this browser.
-const APP_VERSION = 43;
+const APP_VERSION = 44;
 // Floating amber dust in the AI hero: ~40 slow particles, 30 fps, stops when the hero leaves the page or the tab is hidden
 function heroDust(hero) {
   const c = document.createElement("canvas"); c.className = "aizdust"; hero.prepend(c);
@@ -2751,8 +2751,11 @@ function aiTradeData(){
 window.aiTradeData = aiTradeData;
 async function aiRun(q, isChat){
   const F = coachFacts();
-  if(ai.state === "busy" || !F) return;
-  const data = F.map(f => "- " + f.txt.replace(/<[^>]+>/g, "")).join("\n") + "\n\n" + aiTradeData();
+  if(ai.state === "busy") return;
+  // New users (fewer than 5 closed trades) can still talk to the AI: it is told how little data there is
+  const few = L("- المستخدم جديد ولم يسجّل بعد 5 صفقات مغلقة، لذلك لا توجد إحصاءات كافية. أجب عن أسئلته العامة عن التداول والانضباط وإدارة المخاطر واستخدام التطبيق، وشجّعه على تسجيل صفقاته ليصبح التحليل شخصياً.",
+    "- The user is new and has fewer than 5 closed trades, so there are no meaningful statistics yet. Answer general questions about trading discipline, risk management and using the app, and encourage them to log trades so the analysis becomes personal.");
+  const data = (F ? F.map(f => "- " + f.txt.replace(/<[^>]+>/g, "")).join("\n") : few) + "\n\n" + aiTradeData();
   const sys = L(`أنت "IZUMI EDGE AI"، مدرب أداء يساعد متداولاً على فهم نتائجه. هذه حقائق وملخصات محسوبة من صفقاته الحقيقية، ثم كل صفقاته وملاحظاته:\n${data}\n\nالقواعد: اكتب بالعربية الفصحى البسيطة، وإذا كتب لك المستخدم بالدارجة أو بأي لغة أخرى فأجبه بنفس لغته، وبجمل قصيرة وواضحة. استعمل هذه البيانات فقط ولا تخترع أرقاماً أو صفقات. يمكنك الإجابة عن أي سؤال حول صفقاته: أيام معينة، أسباب الخسارة المتكررة، كل شهر أو ربع، الأصول، الأوقات، الاستراتيجيات. اعتمد على المجاميع الجاهزة بدل الحساب بنفسك، واذكر التواريخ والأرقام عند الإجابة. لا تعطِ توصيات شراء أو بيع ولا توقعات للأسعار ولا إشارات تداول. ركّز على السلوك والانضباط وإدارة المخاطر. إذا لم تجد المعلومة في الحقائق فقل ذلك بصراحة.`,
     `You are "IZUMI EDGE AI", a performance coach helping a trader understand their results. These are facts and totals computed from their real trades, followed by all their trades and notes:\n${data}\n\nRules: write in simple, short, clear English. Use only this data and never invent numbers or trades. You can answer any question about their trades: specific days, repeated loss causes, each month or quarter, symbols, times, strategies. Rely on the given totals instead of adding up yourself, and cite dates and numbers. Never give buy or sell recommendations, price predictions or trading signals. Focus on behaviour, discipline and risk management. If the facts don't contain the answer, say so plainly.`);
   const history = isChat ? ai.chat.slice(-6).map(m => ({role: m.role === "user" ? "user" : "model", parts: [{text: m.content}]})) : [];
@@ -2787,12 +2790,13 @@ pages.coach = () => {
     html: `<section class="aizhero">
         <span class="aizpill">${ICON.spark}${L("محلّلك الذكي للتداول", "Your AI trading analyst")}</span>
         <h1 class="aiztitle">${L("<b>IZUMI EDGE AI</b> يقرأ صفقاتك<br>ويخبرك <b>بما يجب تغييره</b>", "<b>IZUMI EDGE AI</b> reads your trades<br>and tells you <b>what to change</b>")}</h1>
-        ${!F ? `<div class="empty">${L("سجّل 5 صفقات مغلقة على الأقل ليبدأ المحلل بتحليل أدائك.", "Log at least 5 closed trades so the analyst can study your results.")}</div>` : AI_ON ? `<div id="aiBox"></div>` : ""}
+        ${AI_ON ? `<div id="aiBox"></div>` : ""}
+        ${!F ? `<div class="empty" style="margin-top:14px">${L("سجّل 5 صفقات مغلقة على الأقل ليصبح التحليل خاصاً بأدائك. يمكنك طرح أسئلة عامة الآن.", "Log at least 5 closed trades for a personal analysis. You can ask general questions now.")}</div>` : ""}
         <p class="aizsub">${L("مساعد مصمَّم ليكون <b>رفيقك الشخصي</b> في التداول: يحلّل <b>أرقامك وأخطاءك وانضباطك</b> ويعطيك <b>خطوات عملية</b> لتحسين أدائك. عند السؤال تُرسَل بيانات صفقاتك وملاحظاتك (دون اسمك أو بريدك) إلى خدمة الذكاء الاصطناعي من Google لتحليلها، والتحليل ليس نصيحة استثمارية.",
           "An assistant designed to be your <b>personal trading companion</b>: it analyses <b>your numbers, mistakes and discipline</b> and gives you <b>practical steps</b> to improve. When you ask, your trades and notes (without your name or email) are sent to Google's AI service for analysis. This is not investment advice.")}</p>
       </section>
 `,   // the facts are still computed and sent to the AI, they are just no longer listed on the page
-    after(){ if(F && AI_ON) renderAi(); }
+    after(){ if(AI_ON) renderAi(); }
   };
 };
 
@@ -3195,6 +3199,6 @@ bgFx();
 showIntro(() => { if(!profile) showOnboarding(); else showWelcome(); });
 </script>
 <!-- 3D mascot companion (Three.js loads only after the page is ready) -->
-<script src="mascot3d.js?v=42" defer></script>
+<script src="mascot3d.js?v=44" defer></script>
 </body>
 </html>
