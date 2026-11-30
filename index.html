@@ -822,7 +822,7 @@ function stats(list){
   const rs = closed.map(rMultiple).filter(v => v !== null);
   const avgW = wins.length ? gw / wins.length : 0, avgL = losses.length ? gl / losses.length : 0;
   return {
-    closed, wins, losses, total, gw, gl, equity, maxDD: dd, maxWinStreak: mw, maxLossStreak: ml, byDay,
+    closed, wins, losses, total, gw, gl, equity, maxDD: dd, maxWinStreak: mw, maxLossStreak: ml, curStreak: cw || -cl, byDay,
     open: list.length - closed.length, wr: closed.length ? wins.length / closed.length * 100 : null, pf: gl ? gw / gl : (gw ? Infinity : null),
     avgW, avgL, ratio: avgL ? avgW / avgL : null,
     expectancy: closed.length ? total / closed.length : null,
@@ -1352,6 +1352,7 @@ pages.reports = () => {
       [L("نسبة متوسط الربح إلى الخسارة","Avg win / avg loss"), s.ratio === null ? "—" : s.ratio.toFixed(2)],
       [L("أفضل صفقة","Best trade"), money(s.best), "pos"], [L("أسوأ صفقة","Worst trade"), money(s.worst), "neg"], [L("متوسط R","Avg R"), s.avgR === null ? "—" : s.avgR.toFixed(2) + "R"],
       [L("أقصى تراجع","Max drawdown"), money(-s.maxDD), "neg"], [L("أطول سلسلة أرباح","Longest win streak"), s.maxWinStreak], [L("أطول سلسلة خسائر","Longest loss streak"), s.maxLossStreak],
+      [L("السلسلة الحالية","Current streak"), s.curStreak > 0 ? L(`${s.curStreak} رابحة`, `${s.curStreak} ${s.curStreak === 1 ? "win" : "wins"}`) : s.curStreak < 0 ? L(`${-s.curStreak} خاسرة`, `${-s.curStreak} ${s.curStreak === -1 ? "loss" : "losses"}`) : "—", s.curStreak > 0 ? "pos" : s.curStreak < 0 ? "neg" : ""],
       [L("أيام التداول","Trading days"), s.tradingDays], [L("نسبة الأيام الرابحة","Day win %"), pct(s.dayWr)], [L("أفضل يوم","Best day"), money(s.bestDay), "pos"], [L("أسوأ يوم","Worst day"), money(s.worstDay), "neg"],
       [L("إجمالي الرسوم","Total fees"), money(s.fees)]
     ];
@@ -2524,7 +2525,7 @@ async function introBlob(card){
 /* ---------- updates ---------- */
 // version.json is bumped on every publish; a newer number means the user is running an old copy.
 // Reloading only replaces the app itself: trades and settings stay in this browser.
-const APP_VERSION = 42;
+const APP_VERSION = 43;
 // Floating amber dust in the AI hero: ~40 slow particles, 30 fps, stops when the hero leaves the page or the tab is hidden
 function heroDust(hero) {
   const c = document.createElement("canvas"); c.className = "aizdust"; hero.prepend(c);
