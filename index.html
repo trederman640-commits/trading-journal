@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IZUMI EDGE</title>
+<!-- How the site appears in Google and in shared links: the name is IZUMI EDGE, not the GitHub account name -->
+<meta name="application-name" content="IZUMI EDGE">
+<meta name="description" content="IZUMI EDGE — دفتر تداول ذكي: سجّل صفقاتك، تابع أداءك، ودع IZUMI EDGE AI يحلّل أخطاءك ويخبرك بما يجب تغييره. Smart trading journal with AI analysis.">
+<link rel="canonical" href="https://izumi-edge.github.io/">
+<meta property="og:site_name" content="IZUMI EDGE">
+<meta property="og:title" content="IZUMI EDGE">
+<meta property="og:description" content="دفتر تداول ذكي مع محلّل بالذكاء الاصطناعي — Smart trading journal with AI analysis.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://izumi-edge.github.io/">
+<meta property="og:image" content="https://izumi-edge.github.io/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"IZUMI EDGE","alternateName":["IZUMI EDGE AI","IZUMI EDGE Trading Journal"],"url":"https://izumi-edge.github.io/"}</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -2525,7 +2537,7 @@ async function introBlob(card){
 /* ---------- updates ---------- */
 // version.json is bumped on every publish; a newer number means the user is running an old copy.
 // Reloading only replaces the app itself: trades and settings stay in this browser.
-const APP_VERSION = 44;
+const APP_VERSION = 45;
 // Floating amber dust in the AI hero: ~40 slow particles, 30 fps, stops when the hero leaves the page or the tab is hidden
 function heroDust(hero) {
   const c = document.createElement("canvas"); c.className = "aizdust"; hero.prepend(c);
@@ -3199,6 +3211,6 @@ bgFx();
 showIntro(() => { if(!profile) showOnboarding(); else showWelcome(); });
 </script>
 <!-- 3D mascot companion (Three.js loads only after the page is ready) -->
-<script src="mascot3d.js?v=44" defer></script>
+<script src="mascot3d.js?v=45" defer></script>
 </body>
 </html>
