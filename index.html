@@ -762,7 +762,7 @@ const idb = (() => {
 
 /* ---------- helpers ---------- */
 const n = v => v === "" || v == null || isNaN(+v) ? null : +v;
-const money = v => v == null ? "—" : (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US", {maximumFractionDigits: 2});
+const money = v => v == null ? "—" : (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: Math.round(Math.abs(v) * 100) % 100 ? 2 : 0, maximumFractionDigits: 2});
 const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = v => v == null || !isFinite(v) ? "—" : v.toFixed(1) + "%";
@@ -1365,7 +1365,7 @@ pages.reports = () => {
       [L("أفضل صفقة","Best trade"), money(s.best), "pos"], [L("أسوأ صفقة","Worst trade"), money(s.worst), "neg"], [L("متوسط R","Avg R"), s.avgR === null ? "—" : s.avgR.toFixed(2) + "R"],
       [L("أقصى تراجع","Max drawdown"), money(-s.maxDD), "neg"], [L("أطول سلسلة أرباح","Longest win streak"), s.maxWinStreak], [L("أطول سلسلة خسائر","Longest loss streak"), s.maxLossStreak],
       [L("السلسلة الحالية","Current streak"), s.curStreak > 0 ? L(`${s.curStreak} رابحة`, `${s.curStreak} ${s.curStreak === 1 ? "win" : "wins"}`) : s.curStreak < 0 ? L(`${-s.curStreak} خاسرة`, `${-s.curStreak} ${s.curStreak === -1 ? "loss" : "losses"}`) : "—", s.curStreak > 0 ? "pos" : s.curStreak < 0 ? "neg" : ""],
-      [L("أيام التداول","Trading days"), s.tradingDays], [L("نسبة الأيام الرابحة","Day win %"), pct(s.dayWr)], [L("أفضل يوم","Best day"), money(s.bestDay), "pos"], [L("أسوأ يوم","Worst day"), money(s.worstDay), "neg"],
+      [L("أيام التداول","Trading days"), s.tradingDays], [L("متوسط الصفقات في اليوم","Avg trades per day"), s.tradingDays ? (s.closed.length / s.tradingDays).toFixed(1) : "—"], [L("نسبة الأيام الرابحة","Day win %"), pct(s.dayWr)], [L("أفضل يوم","Best day"), money(s.bestDay), "pos"], [L("أسوأ يوم","Worst day"), money(s.worstDay), "neg"],
       [L("إجمالي الرسوم","Total fees"), money(s.fees)]
     ];
     body = `<div class="panel"><table class="rstats"><tbody>${rows.reduce((h, r, i) => h + (i % 2 ? "" : "<tr>") + `<td>${r[0]}</td><td class="num ${r[2] || ""}"><b>${r[1]}</b></td>` + (i % 2 ? "</tr>" : ""), "")}</tbody></table></div>
@@ -2537,7 +2537,7 @@ async function introBlob(card){
 /* ---------- updates ---------- */
 // version.json is bumped on every publish; a newer number means the user is running an old copy.
 // Reloading only replaces the app itself: trades and settings stay in this browser.
-const APP_VERSION = 45;
+const APP_VERSION = 46;
 // Floating amber dust in the AI hero: ~40 slow particles, 30 fps, stops when the hero leaves the page or the tab is hidden
 function heroDust(hero) {
   const c = document.createElement("canvas"); c.className = "aizdust"; hero.prepend(c);
